@@ -46,3 +46,6 @@ app.*.map.json
 
 # Custom Files
 kashf_osintrapor.md
+
+# API Keys & Secrets
+lib/core/network/api_constants.dart

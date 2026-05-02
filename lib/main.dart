@@ -2,10 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_typography.dart';
-import 'features/target_recon/presentation/screens/recon_dashboard_screen.dart';
+import 'core/storage/isar_manager.dart';
+import 'shared/screens/main_screen.dart';
 
-void main() {
-  runApp(const ProviderScope(child: KashfOsintApp()));
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  final isar = await IsarManager.initIsar();
+  
+  runApp(
+    ProviderScope(
+      overrides: [
+        isarProvider.overrideWithValue(isar),
+      ],
+      child: const KashfOsintApp(),
+    ),
+  );
 }
 
 class KashfOsintApp extends StatelessWidget {
@@ -26,7 +38,7 @@ class KashfOsintApp extends StatelessWidget {
           background: AppColors.background,
         ),
       ),
-      home: const ReconDashboardScreen(),
+      home: const MainScreen(),
     );
   }
 }
