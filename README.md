@@ -1,6 +1,6 @@
 # 🛡️ Kashf OSINT - Ultimate Intelligence Tool
 
-**Kashf OSINT**, modern ağ analizi ve siber tehdit istihbaratı süreçlerini mobil platforma taşıyan, yüksek performanslı ve gizlilik odaklı bir **Siber İstihbarat** aracıdır.[cite: 5]
+**Kashf OSINT**, modern ağ analizi ve siber tehdit istihbaratı süreçlerini mobil platforma taşıyan, yüksek performanslı ve gizlilik odaklı bir **Siber İstihbarat** aracıdır.
 
 ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 ![Flutter](https://img.shields.io/badge/Flutter-v3.10+-02569B?logo=flutter)
@@ -14,28 +14,28 @@ Bu proje **GNU Affero General Public License v3.0 (AGPL-3.0)** ile lisanslanmı�
 
 ## 🚀 Özellikler
 
-*   **🌐 Target Recon:** Herhangi bir IP adresi veya Domain üzerinden anlık coğrafi konum, ISP (İnternet Servis Sağlayıcı) ve ağ sahipliği bilgilerini toplar.[cite: 5]
-*   **🔒 Threat Intel (HIBP):** E-posta adreslerinin global veri sızıntılarında (Breach) yer alıp almadığını **HaveIBeenPwned** entegrasyonu ile doğrular.[cite: 5] (Mevcut sürümde çalışmıyor)
-*   **🦠 Malware Scan (VirusTotal):** Şüpheli URL ve alan adlarını dünyanın en büyük antivirüs motoru havuzu olan **VirusTotal** üzerinden tarar.[cite: 5]
-*   **📁 History Vault:** Yapılan tüm sorguları **Isar NoSQL** veritabanı ile cihazın yerel diskinde şifreli ve asenkron olarak saklar; internet yokken bile geçmiş istihbarata erişim sağlar.[cite: 5]
+*   **🌐 Target Recon:** Herhangi bir IP adresi veya Domain üzerinden anlık coğrafi konum, ISP (İnternet Servis Sağlayıcı) ve ağ sahipliği bilgilerini toplar.
+*   **🔒 Threat Intel (HIBP):** E-posta adreslerinin global veri sızıntılarında (Breach) yer alıp almadığını **HaveIBeenPwned** entegrasyonu ile doğrular. (Mevcut sürümde çalışmıyor)
+*   **🦠 Malware Scan (VirusTotal):** Şüpheli URL ve alan adlarını dünyanın en büyük antivirüs motoru havuzu olan **VirusTotal** üzerinden tarar.
+*   **📁 History Vault:** Yapılan tüm sorguları **Isar NoSQL** veritabanı ile cihazın yerel diskinde şifreli ve asenkron olarak saklar; internet yokken bile geçmiş istihbarata erişim sağlar.
 
 ## 🏗️ Teknik Mimari
 
-Proje, sürdürülebilirlik ve test edilebilirlik için **Feature-First Clean Architecture** prensipleriyle inşa edilmiştir:[cite: 5]
+Proje, sürdürülebilirlik ve test edilebilirlik için **Feature-First Clean Architecture** prensipleriyle inşa edilmiştir:
 
-*   **Core:** Ağ (Dio), Depolama (Isar) ve Hata Yönetimi gibi sistem omurgasını barındırır.[cite: 5]
-*   **Features:** `target_recon`, `threat_intel` ve `audit_vault` modülleri birbirinden tamamen izole edilmiştir.[cite: 5]
-    *   **Data:** DTO (Data Transfer Object) ve Repository implementasyonları.[cite: 5]
-    *   **Domain:** Saf iş mantığı (Entities) ve Repository arayüzleri.[cite: 5]
-    *   **Presentation:** Riverpod Notifier'lar ile reaktif UI yönetimi.[cite: 5]
+*   **Core:** Ağ (Dio), Depolama (Isar) ve Hata Yönetimi gibi sistem omurgasını barındırır.
+*   **Features:** `target_recon`, `threat_intel` ve `audit_vault` modülleri birbirinden tamamen izole edilmiştir.
+    *   **Data:** DTO (Data Transfer Object) ve Repository implementasyonları.
+    *   **Domain:** Saf iş mantığı (Entities) ve Repository arayüzleri.
+    *   **Presentation:** Riverpod Notifier'lar ile reaktif UI yönetimi.
 
 ## 🛠️ Kullanılan Teknolojiler
 
 *   **Framework:** Flutter (Android & iOS)
-*   **State Management:** Flutter Riverpod (Generator destekli)[cite: 5]
-*   **Networking:** Dio (Custom Interceptors ile Rate-Limit korumalı)[cite: 5]
-*   **Database:** Isar NoSQL (Yüksek performanslı yerel kalıcılık)[cite: 5]
-*   **Typography:** JetBrains Mono (Terminal deneyimi için)[cite: 5]
+*   **State Management:** Flutter Riverpod (Generator destekli)
+*   **Networking:** Dio (Custom Interceptors ile Rate-Limit korumalı)
+*   **Database:** Isar NoSQL (Yüksek performanslı yerel kalıcılık)
+*   **Typography:** JetBrains Mono (Terminal deneyimi için)
 
 ## ⚙️ Kurulum ve Başlatma
 
@@ -51,14 +51,14 @@ Proje, sürdürülebilirlik ve test edilebilirlik için **Feature-First Clean Ar
     ```
 
 3.  **API Anahtarlarını Yapılandırın:**
-    *   `lib/core/network/api_constants.example.dart` dosyasının adını `api_constants.dart` olarak değiştirin.[cite: 5]
-    *   Dosya içindeki `virusTotalApiKey` ve `haveIBeenPwnedApiKey` alanlarına kendi anahtarlarınızı girin.[cite: 5]
+    *   `lib/core/network/api_constants.example.dart` dosyasının adını `api_constants.dart` olarak değiştirin.
+    *   Dosya içindeki `virusTotalApiKey` ve `haveIBeenPwnedApiKey` alanlarına kendi anahtarlarınızı girin.
 
 4.  **Kod Üretimini Başlatın (ÖNEMLİ):**
     ```bash
     dart run build_runner build --delete-conflicting-outputs
     ```
-    *(Bu komut Isar şemalarını ve Riverpod dosyalarını oluşturur.)*[cite: 5]
+    *(Bu komut Isar şemalarını ve Riverpod dosyalarını oluşturur.)*
 
 5.  **Uygulamayı Çalıştırın:**
     ```bash
@@ -67,7 +67,7 @@ Proje, sürdürülebilirlik ve test edilebilirlik için **Feature-First Clean Ar
 
 ## 🛡️ Güvenlik ve Gizlilik
 
-Bu proje **Sıfır-Bilgi (Zero-Knowledge)** felsefesiyle tasarlanmıştır. Kullanıcının yaptığı OSINT sorguları hiçbir merkezi sunucuya iletilmez; tüm sorgu geçmişi sadece kullanıcının kendi cihazında saklanır.[cite: 5]
+Bu proje **Sıfır-Bilgi (Zero-Knowledge)** felsefesiyle tasarlanmıştır. Kullanıcının yaptığı OSINT sorguları hiçbir merkezi sunucuya iletilmez; tüm sorgu geçmişi sadece kullanıcının kendi cihazında saklanır.
 
 ------
 
