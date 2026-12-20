@@ -1,21 +1,30 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:kashf_osint/core/security/api_key_store.dart';
+import 'package:kashf_osint/features/audit_vault/presentation/providers/audit_providers.dart';
 import 'package:kashf_osint/main.dart';
 
-void main() {
-  testWidgets('Terminal smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const ProviderScope(child: KashfOsintApp()));
+import 'helpers/fakes.dart';
 
-    // Verify that our recon dashboard is displayed.
+void main() {
+  testWidgets('app boots with all four tabs', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          auditRepositoryProvider.overrideWithValue(FakeAuditRepository()),
+          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore()),
+        ],
+        child: const KashfOsintApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
     expect(find.text('Kashf OSINT - Recon'), findsOneWidget);
+    expect(find.text('Ayarlar'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    expect(find.text('[YOK]'), findsNWidgets(2));
   });
 }

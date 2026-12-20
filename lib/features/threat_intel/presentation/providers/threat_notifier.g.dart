@@ -6,7 +6,7 @@ part of 'threat_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$pwnedNotifierHash() => r'd5e2f04144fd4d5503e8705f64d25b145b119b8f';
+String _$pwnedNotifierHash() => r'2f60d8d2f4632e78ab14a838f3b33af7cc9d481d';
 
 /// See also [PwnedNotifier].
 @ProviderFor(PwnedNotifier)
@@ -22,7 +22,7 @@ final pwnedNotifierProvider = AutoDisposeNotifierProvider<PwnedNotifier,
 );
 
 typedef _$PwnedNotifier = AutoDisposeNotifier<AsyncValue<PwnedEntity?>>;
-String _$malwareNotifierHash() => r'46dd5107139f367089160cb00ecb98eaca3c34ab';
+String _$malwareNotifierHash() => r'30af7ca3aff790107b380610b047cfab6559954d';
 
 /// See also [MalwareNotifier].
 @ProviderFor(MalwareNotifier)

@@ -1,3 +1,5 @@
+import '../../../../core/errors/failures.dart';
+import '../../../../shared/utils/input_validators.dart';
 import '../../domain/entities/pwned_entity.dart';
 import '../../domain/entities/malware_entity.dart';
 import '../../domain/repositories/ithreat_repository.dart';
@@ -10,25 +12,42 @@ class ThreatRepositoryImpl implements IThreatRepository {
 
   @override
   Future<PwnedEntity> checkPwned(String email) async {
+    final address = email.trim();
+    if (!InputValidators.isEmail(address)) {
+      throw const Failure('Geçerli bir e-posta adresi girin.');
+    }
     try {
-      final dtos = await _remoteDataSource.checkPwned(email);
+      final dtos = await _remoteDataSource.checkPwned(address);
       return PwnedEntity(
-        email: email,
+        email: address,
         isPwned: dtos.isNotEmpty,
         breaches: dtos.map((e) => e.name).toList(),
       );
     } catch (e) {
-      throw Exception('Sızıntı kontrolü sırasında hata: ${e.toString()}');
+      throw Failure.from(e);
     }
   }
 
   @override
-  Future<MalwareEntity> scanUrl(String url) async {
+  Future<MalwareEntity> scanTarget(String target) async {
+    final input = target.trim();
     try {
-      final dto = await _remoteDataSource.scanUrl(url);
-      return dto.toEntity(url);
+      if (InputValidators.isHttpUrl(input)) {
+        return (await _remoteDataSource.scanUrl(input)).toEntity(input);
+      }
+      if (InputValidators.isDomain(input)) {
+        return (await _remoteDataSource.scanDomain(input)).toEntity(input);
+      }
+      // "ornek.com/yol" gibi şemasız URL'ler.
+      final withScheme = 'http://$input';
+      if (InputValidators.isHttpUrl(withScheme) &&
+          InputValidators.isDomain(Uri.parse(withScheme).host)) {
+        return (await _remoteDataSource.scanUrl(withScheme))
+            .toEntity(withScheme);
+      }
     } catch (e) {
-      throw Exception('Zararlı yazılım taraması sırasında hata: ${e.toString()}');
+      throw Failure.from(e);
     }
+    throw const Failure('Geçerli bir URL veya alan adı girin.');
   }
 }

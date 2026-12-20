@@ -6,7 +6,7 @@ part of 'recon_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$reconNotifierHash() => r'2e8c53c9dba50dfdb74ffadf22a9e6a6f9528187';
+String _$reconNotifierHash() => r'006ca5da18c7be25c2c90fe1f9737ae121ba962d';
 
 /// See also [ReconNotifier].
 @ProviderFor(ReconNotifier)

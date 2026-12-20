@@ -1,41 +1,37 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/network/dio_client.dart';
-import '../../../../core/storage/isar_manager.dart';
-import '../../../audit_vault/data/repositories/audit_repository_impl.dart';
+import '../../../audit_vault/presentation/providers/audit_providers.dart';
 import '../../domain/entities/recon_entity.dart';
-import '../../data/data_sources/recon_remote_data_source.dart';
-import '../../data/repositories/recon_repository_impl.dart';
+import 'recon_providers.dart';
 
 part 'recon_notifier.g.dart';
 
 @riverpod
 class ReconNotifier extends _$ReconNotifier {
+  int _requestId = 0;
+
   @override
-  AsyncValue<ReconEntity?> build() {
-    return const AsyncData(null); // Başlangıçta boş
-  }
+  AsyncValue<ReconEntity?> build() => const AsyncData(null);
 
   Future<void> fetchReconData(String query) async {
+    final requestId = ++_requestId;
     state = const AsyncLoading();
-    
-    try {
-      final dio = ref.read(dioProvider);
-      final remoteDataSource = ReconRemoteDataSource(dio);
-      final repository = ReconRepositoryImpl(remoteDataSource);
-      
-      final result = await repository.getReconData(query);
-      state = AsyncData(result);
 
-      final isar = ref.read(isarProvider);
-      final auditRepo = AuditRepositoryImpl(isar);
-      await auditRepo.saveSearch(
-        target: query,
+    final next = await AsyncValue.guard(
+      () => ref.read(reconRepositoryProvider).getReconData(query),
+    );
+    // Kullanıcı bu arada yeni bir sorgu başlattıysa eski yanıtı at.
+    if (requestId != _requestId) return;
+    state = next;
+
+    final result = next.valueOrNull;
+    if (result != null) {
+      await recordSearch(
+        ref,
+        target: query.trim(),
         type: 'Recon',
         isThreatFound: false,
         resultSummary: '${result.country}, ${result.isp}',
       );
-    } catch (e, st) {
-      state = AsyncError(e, st);
     }
   }
 }

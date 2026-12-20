@@ -1,4 +1,5 @@
 import 'package:isar/isar.dart';
+import '../../domain/entities/history_entry.dart';
 import '../../domain/repositories/iaudit_repository.dart';
 import '../collections/search_history.dart';
 
@@ -27,7 +28,22 @@ class AuditRepositoryImpl implements IAuditRepository {
   }
 
   @override
-  Future<List<SearchHistory>> getHistory() async {
-    return await _isar.searchHistorys.where().sortByTimestampDesc().findAll();
+  Future<List<HistoryEntry>> getHistory() async {
+    final rows =
+        await _isar.searchHistorys.where().sortByTimestampDesc().findAll();
+    return rows
+        .map((r) => HistoryEntry(
+              target: r.target,
+              type: r.type,
+              timestamp: r.timestamp,
+              isThreatFound: r.isThreatFound,
+              resultSummary: r.resultSummary,
+            ))
+        .toList();
+  }
+
+  @override
+  Future<void> clearHistory() async {
+    await _isar.writeTxn(() => _isar.searchHistorys.clear());
   }
 }

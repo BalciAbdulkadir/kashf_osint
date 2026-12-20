@@ -48,4 +48,4 @@ app.*.map.json
 kashf_osintrapor.md
 
 # API Keys & Secrets
-lib/core/network/api_constants.dart
+lib/core/network/api_constants.dart/android/build/

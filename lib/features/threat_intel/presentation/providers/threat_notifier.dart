@@ -1,66 +1,73 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/network/dio_client.dart';
-import '../../../../core/storage/isar_manager.dart';
-import '../../../audit_vault/data/repositories/audit_repository_impl.dart';
-import '../../domain/entities/pwned_entity.dart';
+import '../../../audit_vault/presentation/providers/audit_providers.dart';
 import '../../domain/entities/malware_entity.dart';
-import '../../data/data_sources/threat_remote_data_source.dart';
-import '../../data/repositories/threat_repository_impl.dart';
+import '../../domain/entities/pwned_entity.dart';
+import 'threat_providers.dart';
 
 part 'threat_notifier.g.dart';
 
 @riverpod
 class PwnedNotifier extends _$PwnedNotifier {
+  int _requestId = 0;
+
   @override
   AsyncValue<PwnedEntity?> build() => const AsyncData(null);
 
   Future<void> checkPwned(String email) async {
+    final requestId = ++_requestId;
     state = const AsyncLoading();
-    try {
-      final dio = ref.read(dioProvider);
-      final dataSource = ThreatRemoteDataSource(dio);
-      final repo = ThreatRepositoryImpl(dataSource);
-      final result = await repo.checkPwned(email);
-      state = AsyncData(result);
+    final next = await AsyncValue.guard(
+      () => ref.read(threatRepositoryProvider).checkPwned(email),
+    );
+    if (requestId != _requestId) return;
+    state = next;
 
-      final isar = ref.read(isarProvider);
-      final auditRepo = AuditRepositoryImpl(isar);
-      await auditRepo.saveSearch(
-        target: email,
+    final result = next.valueOrNull;
+    if (result != null) {
+      await recordSearch(
+        ref,
+        target: result.email,
         type: 'Pwned',
         isThreatFound: result.isPwned,
-        resultSummary: result.isPwned ? '${result.breaches.length} sızıntı' : 'Temiz',
+        resultSummary:
+            result.isPwned ? '${result.breaches.length} sızıntı' : 'Temiz',
       );
-    } catch (e, st) {
-      state = AsyncError(e, st);
     }
   }
 }
 
 @riverpod
 class MalwareNotifier extends _$MalwareNotifier {
+  int _requestId = 0;
+
   @override
   AsyncValue<MalwareEntity?> build() => const AsyncData(null);
 
-  Future<void> scanUrl(String url) async {
+  Future<void> scanUrl(String target) async {
+    final requestId = ++_requestId;
     state = const AsyncLoading();
-    try {
-      final dio = ref.read(dioProvider);
-      final dataSource = ThreatRemoteDataSource(dio);
-      final repo = ThreatRepositoryImpl(dataSource);
-      final result = await repo.scanUrl(url);
-      state = AsyncData(result);
+    final next = await AsyncValue.guard(
+      () => ref.read(threatRepositoryProvider).scanTarget(target),
+    );
+    if (requestId != _requestId) return;
+    state = next;
 
-      final isar = ref.read(isarProvider);
-      final auditRepo = AuditRepositoryImpl(isar);
-      await auditRepo.saveSearch(
-        target: url,
+    final result = next.valueOrNull;
+    if (result != null) {
+      await recordSearch(
+        ref,
+        target: result.target,
         type: 'Malware',
-        isThreatFound: result.isMalicious,
-        resultSummary: '${result.maliciousCount}/${result.totalScanners}',
+        isThreatFound: result.isThreat,
+        resultSummary: malwareSummary(result),
       );
-    } catch (e, st) {
-      state = AsyncError(e, st);
     }
   }
 }
+
+String malwareSummary(MalwareEntity e) => switch (e.verdict) {
+      MalwareVerdict.queued => 'Analiz kuyruğa alındı',
+      MalwareVerdict.unknown => 'Kayıt yok',
+      _ => '${e.maliciousCount} zararlı, ${e.suspiciousCount} şüpheli / '
+          '${e.totalScanners}',
+    };
