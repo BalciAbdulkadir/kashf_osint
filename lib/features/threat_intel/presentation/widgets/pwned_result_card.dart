@@ -52,6 +52,11 @@ class PwnedResultCard extends StatelessWidget {
               (b) => Text('  - $b', style: const TextStyle(color: Colors.white70)),
             ),
           ],
+          const SizedBox(height: 8),
+          const Text(
+            '> KAYNAK: XposedOrNot (xposedornot.com)',
+            style: TextStyle(color: Colors.white54, fontSize: 12),
+          ),
         ],
       ),
     );

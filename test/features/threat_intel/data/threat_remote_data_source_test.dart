@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kashf_osint/core/errors/failures.dart';
 import 'package:kashf_osint/core/security/api_key_store.dart';
@@ -8,37 +9,71 @@ import '../../../helpers/fakes.dart';
 void main() {
   final keys = FakeApiKeyStore({
     ApiService.virusTotal: 'vt-key',
-    ApiService.haveIBeenPwned: 'hibp-key',
   });
 
-  group('HIBP', () {
-    test('missing key fails before any request', () async {
-      final adapter = FakeAdapter((_) => (200, []));
-      final ds = ThreatRemoteDataSource(fakeDio(adapter), FakeApiKeyStore());
-      await expectLater(ds.checkPwned('a@b.co'), throwsA(isA<Failure>()));
-      expect(adapter.requests, isEmpty);
-    });
+  group('XposedOrNot', () {
+    ThreatRemoteDataSource source(FakeAdapter adapter) =>
+        ThreatRemoteDataSource(fakeDio(adapter), FakeApiKeyStore());
 
-    test('sends key header and encodes the email', () async {
+    test('needs no key, encodes the email and flattens breach names', () async {
       final adapter = FakeAdapter((_) => (
             200,
-            [
-              {'Name': 'Adobe'},
-            ]
+            {
+              'breaches': [
+                ['Adobe', 'LinkedIn'],
+              ],
+              'email': 'a+b@c.co',
+              'status': 'success',
+            }
           ));
-      final ds = ThreatRemoteDataSource(fakeDio(adapter), keys);
-      final result = await ds.checkPwned('a+b@c.co');
+      final result = await source(adapter).checkPwned('a+b@c.co');
 
-      expect(result.single.name, 'Adobe');
-      final req = adapter.requests.single;
-      expect(req.headers['hibp-api-key'], 'hibp-key');
-      expect(req.uri.toString(), contains('breachedaccount/a%2Bb%40c.co'));
+      expect(result.map((e) => e.name), ['Adobe', 'LinkedIn']);
+      expect(adapter.requests.single.uri.toString(),
+          'https://api.xposedornot.com/v1/check-email/a%2Bb%40c.co');
     });
 
-    test('404 means no breaches', () async {
-      final adapter = FakeAdapter((_) => (404, null));
-      final ds = ThreatRemoteDataSource(fakeDio(adapter), keys);
-      expect(await ds.checkPwned('a@b.co'), isEmpty);
+    for (final status in [200, 404]) {
+      test('"Not found" body with HTTP $status means no breaches', () async {
+        final adapter =
+            FakeAdapter((_) => (status, {'Error': 'Not found', 'email': null}));
+        expect(await source(adapter).checkPwned('a@b.co'), isEmpty);
+      });
+    }
+
+    test('an unrecognised response is an error, never "clean"', () async {
+      final bodies = <Object?>[
+        null,
+        <String, Object?>{},
+        <Object?>[],
+        {'Error': 'Invalid email'},
+        {'breaches': <Object?>[]},
+      ];
+      for (final body in bodies) {
+        for (final status in [200, 404]) {
+          await expectLater(
+            source(FakeAdapter((_) => (status, body))).checkPwned('a@b.co'),
+            throwsA(isA<Failure>()),
+            reason: 'HTTP $status $body',
+          );
+        }
+      }
+    });
+
+    test('403 does not blame an API key', () async {
+      await expectLater(
+        source(FakeAdapter((_) => (403, null))).checkPwned('a@b.co'),
+        throwsA(isA<Failure>()
+            .having((f) => f.message, 'message', isNot(contains('anahtar')))),
+      );
+    });
+
+    test('429 is not swallowed', () async {
+      await expectLater(
+        source(FakeAdapter((_) => (429, {'detail': 'limit'})))
+            .checkPwned('a@b.co'),
+        throwsA(isA<DioException>()),
+      );
     });
   });
 

@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Desteklenen üçüncü parti servisler.
-enum ApiService { virusTotal, haveIBeenPwned }
+/// API anahtarı isteyen üçüncü parti servisler.
+enum ApiService { virusTotal }
 
 extension ApiServiceLabel on ApiService {
   String get label => switch (this) {
         ApiService.virusTotal => 'VirusTotal',
-        ApiService.haveIBeenPwned => 'HaveIBeenPwned',
       };
 }
 

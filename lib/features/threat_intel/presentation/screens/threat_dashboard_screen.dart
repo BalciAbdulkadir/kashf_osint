@@ -57,7 +57,7 @@ class _ThreatDashboardScreenState extends ConsumerState<ThreatDashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '// Veri Sızıntısı Taraması (HIBP)',
+              '// Veri Sızıntısı Taraması (XposedOrNot)',
               style: TextStyle(color: AppColors.hackerGreen, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
