@@ -3,5 +3,7 @@ import '../entities/malware_entity.dart';
 
 abstract class IThreatRepository {
   Future<PwnedEntity> checkPwned(String email);
-  Future<MalwareEntity> scanUrl(String url);
+
+  /// [target] bir http(s) URL'i ya da çıplak alan adı olabilir.
+  Future<MalwareEntity> scanTarget(String target);
 }

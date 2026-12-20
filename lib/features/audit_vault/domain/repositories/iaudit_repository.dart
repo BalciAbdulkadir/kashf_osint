@@ -1,4 +1,4 @@
-import '../../data/collections/search_history.dart';
+import '../entities/history_entry.dart';
 
 abstract class IAuditRepository {
   Future<void> saveSearch({
@@ -7,6 +7,8 @@ abstract class IAuditRepository {
     required bool isThreatFound,
     required String resultSummary,
   });
-  
-  Future<List<SearchHistory>> getHistory();
+
+  Future<List<HistoryEntry>> getHistory();
+
+  Future<void> clearHistory();
 }

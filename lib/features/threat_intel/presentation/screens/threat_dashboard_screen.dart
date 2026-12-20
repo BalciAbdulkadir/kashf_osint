@@ -70,11 +70,11 @@ class _ThreatDashboardScreenState extends ConsumerState<ThreatDashboardScreen> {
             ),
             const Divider(color: AppColors.hackerGreen, height: 48),
             const Text(
-              '// URL Zararlı Yazılım Taraması (VirusTotal)',
+              '// URL / Alan Adı Taraması (VirusTotal)',
               style: TextStyle(color: AppColors.hackerGreen, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            _buildInputRow(_malwareController, 'URL girin...', _scanMalware),
+            _buildInputRow(_malwareController, 'URL veya alan adı girin...', _scanMalware),
             const SizedBox(height: 16),
             malwareState.when(
               data: (entity) => entity != null ? MalwareResultCard(entity: entity) : const SizedBox(),

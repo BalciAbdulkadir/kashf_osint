@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../features/target_recon/presentation/screens/recon_dashboard_screen.dart';
 import '../../features/threat_intel/presentation/screens/threat_dashboard_screen.dart';
 import '../../features/audit_vault/presentation/screens/history_screen.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -18,6 +19,7 @@ class _MainScreenState extends State<MainScreen> {
     const ReconDashboardScreen(),
     const ThreatDashboardScreen(),
     const HistoryScreen(),
+    const SettingsScreen(),
   ];
 
   @override
@@ -35,6 +37,7 @@ class _MainScreenState extends State<MainScreen> {
           backgroundColor: AppColors.background,
           selectedItemColor: AppColors.hackerGreen,
           unselectedItemColor: Colors.white54,
+          type: BottomNavigationBarType.fixed,
           currentIndex: _currentIndex,
           onTap: (index) {
             setState(() {
@@ -53,6 +56,10 @@ class _MainScreenState extends State<MainScreen> {
             BottomNavigationBarItem(
               icon: Icon(Icons.history),
               label: 'History',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.settings),
+              label: 'Ayarlar',
             ),
           ],
         ),

@@ -35,7 +35,7 @@ class KashfOsintApp extends StatelessWidget {
         colorScheme: const ColorScheme.dark(
           primary: AppColors.hackerGreen,
           error: AppColors.errorRed,
-          background: AppColors.background,
+          surface: AppColors.background,
         ),
       ),
       home: const MainScreen(),

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:kashf_osint/core/errors/failures.dart';
 import 'package:kashf_osint/features/target_recon/data/models/recon_dto.dart';
 import 'package:kashf_osint/features/target_recon/data/data_sources/recon_remote_data_source.dart';
 import 'package:kashf_osint/features/target_recon/data/repositories/recon_repository_impl.dart';
@@ -15,42 +16,48 @@ void main() {
     repository = ReconRepositoryImpl(mockRemoteDataSource);
   });
 
-  test('Should return ReconEntity when remote data source is successful', () async {
-    // Arrange
+  test('returns ReconEntity, trimming the query', () async {
     const query = '8.8.8.8';
-    final dto = ReconDto(
-      status: 'success',
-      country: 'United States',
-      city: 'Ashburn',
-      isp: 'Google LLC',
-      query: query,
+    when(() => mockRemoteDataSource.getReconData(query)).thenAnswer(
+      (_) async => ReconDto(
+        status: 'success',
+        country: 'United States',
+        city: 'Ashburn',
+        isp: 'Google LLC',
+        query: query,
+      ),
     );
-    
-    when(() => mockRemoteDataSource.getReconData(query))
-        .thenAnswer((_) async => dto);
 
-    // Act
-    final result = await repository.getReconData(query);
+    final result = await repository.getReconData('  $query ');
 
-    // Assert
     expect(result.ip, query);
     expect(result.country, 'United States');
     expect(result.city, 'Ashburn');
     expect(result.isp, 'Google LLC');
-    verify(() => mockRemoteDataSource.getReconData(query)).called(1);
   });
 
-  test('Should throw Exception when remote data source throws an error', () async {
-    // Arrange
-    const query = 'invalid_ip';
-    when(() => mockRemoteDataSource.getReconData(query))
-        .thenThrow(Exception('Hedef bulunamadı veya geçersiz sorgu.'));
+  test('missing fields fall back to "Bilinmiyor"', () async {
+    when(() => mockRemoteDataSource.getReconData('example.com'))
+        .thenAnswer((_) async => ReconDto(status: 'success'));
+    final result = await repository.getReconData('example.com');
+    expect(result.city, 'Bilinmiyor');
+  });
 
-    // Act
-    final call = repository.getReconData(query);
+  test('rejects invalid input without calling the network', () async {
+    await expectLater(
+      repository.getReconData('not a host'),
+      throwsA(isA<Failure>()),
+    );
+    verifyNever(() => mockRemoteDataSource.getReconData(any()));
+  });
 
-    // Assert
-    await expectLater(() => call, throwsA(isA<Exception>()));
-    verify(() => mockRemoteDataSource.getReconData(query)).called(1);
+  test('wraps data source errors into a single Failure', () async {
+    when(() => mockRemoteDataSource.getReconData('example.com'))
+        .thenThrow(const Failure('Hedef bulunamadı'));
+    await expectLater(
+      repository.getReconData('example.com'),
+      throwsA(isA<Failure>()
+          .having((f) => f.message, 'message', 'Hedef bulunamadı')),
+    );
   });
 }
