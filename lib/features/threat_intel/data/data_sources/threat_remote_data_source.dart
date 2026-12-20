@@ -7,7 +7,7 @@ import '../models/malware_dto.dart';
 import '../models/pwned_dto.dart';
 
 class ThreatRemoteDataSource {
-  static const String hibpBase = 'https://haveibeenpwned.com/api/v3';
+  static const String xonBase = 'https://api.xposedornot.com/v1';
   static const String vtBase = 'https://www.virustotal.com/api/v3';
 
   final Dio _dio;
@@ -25,28 +25,23 @@ class ThreatRemoteDataSource {
     return key;
   }
 
+  /// E-postayı XposedOrNot'ta arar. Servis anahtarsız ve ücretsizdir
+  /// (IP başına saatte 25, günde 100 sorgu).
   Future<List<PwnedDto>> checkPwned(String email) async {
-    final key = await _requireKey(ApiService.haveIBeenPwned);
     try {
       final response = await _dio.get<dynamic>(
-        '$hibpBase/breachedaccount/${Uri.encodeComponent(email)}',
-        queryParameters: {'truncateResponse': 'true'},
-        options: Options(headers: {
-          'hibp-api-key': key,
-          'user-agent': 'KashfOSINT-App',
-        }),
+        '$xonBase/check-email/${Uri.encodeComponent(email)}',
+        options: Options(
+          // "Kayıt yok" yanıtı 404 ile de gelebilir; gövdesi okunmalı.
+          validateStatus: (code) => code == 200 || code == 404,
+        ),
       );
-      final data = response.data;
-      if (data is List) {
-        return data
-            .whereType<Map<String, dynamic>>()
-            .map(PwnedDto.fromJson)
-            .toList();
-      }
-      return [];
+      return PwnedDto.listFromResponse(response.data);
     } on DioException catch (e) {
-      // HIBP'de 404 = bu adres için sızıntı yok.
-      if (e.response?.statusCode == 404) return [];
+      final code = e.response?.statusCode;
+      if (code == 401 || code == 403) {
+        throw Failure('XposedOrNot isteği reddetti (HTTP $code).');
+      }
       rethrow;
     }
   }

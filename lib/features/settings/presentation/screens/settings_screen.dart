@@ -43,8 +43,6 @@ class SettingsScreen extends StatelessWidget {
           ),
           SizedBox(height: 16),
           _ApiKeyField(service: ApiService.virusTotal),
-          SizedBox(height: 16),
-          _ApiKeyField(service: ApiService.haveIBeenPwned),
           Divider(color: AppColors.hackerGreen, height: 48),
           Text(
             '// Kullanım Beyanı',
@@ -55,7 +53,8 @@ class SettingsScreen extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'Sorgular ip-api.com, HaveIBeenPwned ve VirusTotal\'e gönderilir. '
+            'Sorgular ip-api.com, XposedOrNot ve VirusTotal\'e gönderilir. '
+            'Sızıntı verisinin kaynağı XposedOrNot\'tur (xposedornot.com). '
             'Başkasına ait e-posta adreslerini yalnızca açık izinle veya meşru '
             'bir güvenlik amacıyla sorgulayın. Sorgu geçmişi cihazda şifresiz '
             'tutulur; Geçmiş sekmesinden silebilirsiniz.',

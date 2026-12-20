@@ -25,6 +25,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.settings));
     await tester.pumpAndSettle();
-    expect(find.text('[YOK]'), findsNWidgets(2));
+    expect(find.text('[YOK]'), findsOneWidget);
+    expect(find.text('HaveIBeenPwned'), findsNothing);
   });
 }

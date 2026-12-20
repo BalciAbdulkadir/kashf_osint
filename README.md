@@ -13,13 +13,13 @@ Bu proje **GNU Affero General Public License v3.0 (AGPL-3.0)** ile lisanslanmı�
 *   Yazılımı ticari kullanım dahil her amaçla kullanabilir, değiştirebilir ve dağıtabilirsiniz.
 *   Değiştirilmiş bir sürümü dağıtırsanız **veya ağ üzerinden hizmet olarak sunarsanız**, o sürümün kaynak kodunu kullanıcılarınıza aynı lisansla açmak zorundasınız.
 *   AGPL ticari kullanımı yasaklamaz, yalnızca kaynak kodun paylaşılmasını şart koşar.
-*   **Üçüncü parti servisler:** ip-api.com'un ücretsiz katmanı ticari kullanıma kapalıdır. HaveIBeenPwned ve VirusTotal kendi kullanım şartlarına ve ücretli planlarına tabidir. Uygulamayı ticari amaçla kullanacaksanız bu şartlara ayrıca uymanız gerekir.
+*   **Üçüncü parti servisler:** ip-api.com'un ücretsiz katmanı ticari kullanıma kapalıdır. XposedOrNot'un ücretsiz API'si de gelir elde eden kullanıma kapalıdır ve kaynak gösterilmesini şart koşar. VirusTotal kendi kullanım şartlarına ve ücretli planlarına tabidir. Uygulamayı ticari amaçla kullanacaksanız bu şartlara ayrıca uymanız gerekir.
 *   **Sorumlu kullanım:** Başkasına ait e-posta adreslerini yalnızca açık izinle ya da meşru bir güvenlik amacıyla sorgulayın.
 
 ## 🚀 Özellikler
 
 *   **🌐 Target Recon:** Bir IP adresi veya alan adı için ülke, şehir ve ISP bilgisini **ip-api.com** üzerinden getirir. API anahtarı gerektirmez.
-*   **🔒 Threat Intel (HIBP):** Bir e-posta adresinin bilinen veri sızıntılarında yer alıp almadığını **HaveIBeenPwned** ile kontrol eder. Ücretli bir HIBP API anahtarı gerekir.
+*   **🔒 Threat Intel (XposedOrNot):** Bir e-posta adresinin bilinen veri sızıntılarında yer alıp almadığını **[XposedOrNot](https://xposedornot.com)** ile kontrol eder. Ücretsizdir, API anahtarı gerektirmez; IP başına saatte 25, günde 100 sorgu sınırı vardır.
 *   **🦠 Malware Scan (VirusTotal):** Bir URL'in veya alan adının **VirusTotal** itibar raporunu getirir; sonucu zararlı, şüpheli, temiz ya da kayıt yok olarak ayırır. VirusTotal'in daha önce hiç görmediği URL'leri analize gönderir.
 *   **📁 History Vault:** Sorguları **Isar** ile cihazın yerel diskinde saklar, internet yokken de görüntülenebilir. Kayıtlar **şifrelenmez**; Geçmiş ekranından tek dokunuşla silinebilir.
 *   **🔑 Ayarlar:** API anahtarları uygulamanın içine gömülmez. Kullanıcı kendisi girer, anahtarlar cihazın güvenli deposunda (Android Keystore / iOS Keychain) saklanır.
@@ -61,7 +61,7 @@ Proje **Feature-First Clean Architecture** düzeninde:
     flutter run
     ```
 
-4.  **API anahtarlarını girin:** Uygulamadaki **Ayarlar** sekmesine VirusTotal ve HaveIBeenPwned anahtarlarınızı yapıştırın. Recon (ip-api.com) anahtarsız çalışır.
+4.  **API anahtarlarını girin:** Uygulamadaki **Ayarlar** sekmesine VirusTotal anahtarınızı yapıştırın. Recon (ip-api.com) ve sızıntı taraması (XposedOrNot) anahtarsız çalışır.
 
 5.  **Analiz ve testler:**
     ```bash
@@ -77,7 +77,7 @@ dart run build_runner build --delete-conflicting-outputs
 ## 🛡️ Güvenlik ve Gizlilik
 
 *   Kashf'ın kendine ait bir sunucusu yoktur; sorgu geçmişi yalnızca sizin cihazınızda tutulur.
-*   **Ancak her sorgu, cevabı veren üçüncü parti servise gider:** IP adresleri ve alan adları ip-api.com'a, e-postalar HaveIBeenPwned'e, URL'ler ve alan adları VirusTotal'e. VirusTotal'e gönderilen URL'ler VirusTotal'in diğer kullanıcılarına görünür hale gelebilir; gizli veya özel URL'leri taramayın.
+*   **Ancak her sorgu, cevabı veren üçüncü parti servise gider:** IP adresleri ve alan adları ip-api.com'a, e-postalar XposedOrNot'a, URL'ler ve alan adları VirusTotal'e. VirusTotal'e gönderilen URL'ler VirusTotal'in diğer kullanıcılarına görünür hale gelebilir; gizli veya özel URL'leri taramayın.
 *   ip-api.com'un ücretsiz katmanı yalnızca HTTP sunduğu için şifresiz bağlantıya sadece bu alan adı için izin verilir. Diğer tüm trafik HTTPS zorunludur.
 *   API anahtarları uygulama paketine gömülmez, cihazın güvenli deposunda tutulur.
 *   Yerel geçmiş veritabanı şifreli **değildir**.
@@ -97,13 +97,13 @@ This project is licensed under the **GNU Affero General Public License v3.0 (AGP
 * You may use, modify and distribute it for any purpose, including commercial use.
 * If you distribute a modified version **or offer it to users over a network**, you must make that version's source code available to them under the same license.
 * The AGPL does not forbid commercial use; it only requires sharing the source.
-* **Third-party services:** ip-api.com's free tier is non-commercial only. HaveIBeenPwned and VirusTotal have their own terms and paid plans. Commercial use of the app must also comply with those terms.
+* **Third-party services:** ip-api.com's free tier is non-commercial only. XposedOrNot's free API also excludes revenue-earning use and requires attribution. VirusTotal has its own terms and paid plans. Commercial use of the app must also comply with those terms.
 * **Responsible use:** Only look up email addresses you own, have explicit permission for, or have a legitimate security reason to check.
 
 ## 🚀 Features
 
 * **🌐 Target Recon:** Fetches country, city and ISP for an IP address or domain via **ip-api.com**. No API key needed.
-* **🔒 Threat Intel (HIBP):** Checks whether an email address appears in known data breaches via **HaveIBeenPwned**. Requires a paid HIBP API key.
+* **🔒 Threat Intel (XposedOrNot):** Checks whether an email address appears in known data breaches via **[XposedOrNot](https://xposedornot.com)**. Free, no API key needed; limited to 25 lookups per hour and 100 per day per IP.
 * **🦠 Malware Scan (VirusTotal):** Fetches the **VirusTotal** reputation report for a URL or domain and classifies it as malicious, suspicious, clean or no record. URLs VirusTotal has never seen are submitted for analysis.
 * **📁 History Vault:** Stores queries on the device with **Isar**, viewable offline. Records are **not encrypted** and can be wiped from the History screen.
 * **🔑 Settings:** API keys are not bundled into the app. The user enters them, and they are kept in the device's secure storage (Android Keystore / iOS Keychain).
@@ -145,7 +145,7 @@ The project follows a **Feature-First Clean Architecture** layout:
     flutter run
     ```
 
-4.  **Enter API keys:** Paste your VirusTotal and HaveIBeenPwned keys in the app's **Settings** tab. Recon (ip-api.com) needs no key.
+4.  **Enter API keys:** Paste your VirusTotal key in the app's **Settings** tab. Recon (ip-api.com) and the breach check (XposedOrNot) need no key.
 
 5.  **Analyze and test:**
     ```bash
@@ -161,7 +161,7 @@ dart run build_runner build --delete-conflicting-outputs
 ## 🛡️ Security and Privacy
 
 * Kashf has no server of its own; query history stays on your device.
-* **Every query does go to the third-party service that answers it:** IPs and domains to ip-api.com, emails to HaveIBeenPwned, URLs and domains to VirusTotal. URLs submitted to VirusTotal can become visible to VirusTotal's other users; don't scan private URLs.
+* **Every query does go to the third-party service that answers it:** IPs and domains to ip-api.com, emails to XposedOrNot, URLs and domains to VirusTotal. URLs submitted to VirusTotal can become visible to VirusTotal's other users; don't scan private URLs.
 * ip-api.com's free tier is HTTP-only, so cleartext traffic is allowed for that single domain. All other traffic must use HTTPS.
 * API keys are not bundled into the app; they live in the device's secure storage.
 * The local history database is **not** encrypted.
