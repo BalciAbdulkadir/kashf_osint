@@ -23,6 +23,10 @@ subprojects {
                 try {
                     val setNamespace = androidExtension.javaClass.getMethod("setNamespace", String::class.java)
                     setNamespace.invoke(androidExtension, "dev.isar.isar_flutter_libs")
+
+                    // isar_flutter_libs compileSdk 30 ile geliyor; android:attr/lStar icin 31+ gerekli
+                    val setCompileSdk = androidExtension.javaClass.getMethod("compileSdkVersion", Int::class.javaPrimitiveType)
+                    setCompileSdk.invoke(androidExtension, 36)
                 } catch (e: Exception) {}
             }
         }
